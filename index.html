@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Gold Casino</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:24px 12px;background:linear-gradient(120deg,#111,#29200d,#111);border-bottom:2px solid #c99b36}
+.logo{font-size:30px;font-weight:900;color:#e9bd50;letter-spacing:2px}
+header p{color:#aaa;font-size:12px}
+.balance{margin:18px auto;padding:16px;background:#171717;border:1px solid #b58b32;border-radius:12px;text-align:center;max-width:340px}
+.balance small{color:#aaa}
+.balance strong{display:block;color:#f4c54e;font-size:30px;margin-top:6px}
+main{max-width:550px;margin:auto;padding:15px}
+nav{display:flex;gap:7px;overflow-x:auto;margin-bottom:18px}
+nav button{flex:1;min-width:95px;padding:13px 8px;background:#202020;color:#fff;border:1px solid #555;border-radius:9px}
+nav button.active{background:#b58b32;color:#090909;font-weight:bold}
+.game{background:linear-gradient(145deg,#1d1d1d,#101010);border:1px solid #70551e;border-radius:15px;padding:20px;text-align:center}
+h2{color:#e9bd50}
+.bet{width:100%;padding:13px;background:#080808;border:1px solid #777;border-radius:8px;color:white;font-size:17px;margin:10px 0}
+.action{width:100%;padding:15px;background:linear-gradient(90deg,#a77b24,#f0c75c);border:0;border-radius:9px;font-size:16px;font-weight:bold;margin-top:10px;color:#111}
+.result{font-size:30px;min-height:65px;padding:15px;color:#f5cb5d}
+.info{color:#aaa;font-size:13px;line-height:1.5}
+.hidden{display:none}
+.cards{font-size:30px;min-height:60px;line-height:1.7}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">👑 ROYAL GOLD</div>
+<p>CASINO • VERSÃO DE DEMONSTRAÇÃO</p>
+</header>
+
+<div class="balance">
+<small>SEU SALDO VIRTUAL</small>
+<strong>🪙 <span id="balance">10000</span></strong>
+</div>
+
+<main>
+<nav>
+<button class="active" onclick="show('slots',this)">🎰 Slots</button>
+<button onclick="show('roulette',this)">🎡 Roleta</button>
+<button onclick="show('blackjack',this)">🃏 Blackjack</button>
+</nav>
+
+<section id="slots" class="game">
+<h2>🎰 ROYAL SLOTS</h2>
+<p class="info">Aposte suas moedas fictícias e tente conseguir três símbolos iguais!</p>
+<input class="bet" id="slotBet" type="number" value="100" min="1">
+<div class="result" id="slotResult">🍒 | 🍋 | 🍇</div>
+<button class="action" onclick="spinSlots()">GIRAR!</button>
+<p class="info">3 iguais: prêmio de 5x a aposta<br>3 coroas: prêmio de 10x</p>
+</section>
+
+<section id="roulette" class="game hidden">
+<h2>🎡 ROLETA ROYAL</h2>
+<p class="info">Escolha uma cor e tente acertar!</p>
+<input class="bet" id="rouletteBet" type="number" value="100" min="1">
+<select class="bet" id="color">
+<option value="red">🔴 Vermelho</option>
+<option value="black">⚫ Preto</option>
+<option value="green">🟢 Verde</option>
+</select>
+<div class="result" id="rouletteResult">🎡</div>
+<button class="action" onclick="spinRoulette()">GIRAR ROLETA</button>
+<p class="info">Vermelho ou preto: prêmio de 2x<br>Verde: prêmio de 14x</p>
+</section>
+
+<section id="blackjack" class="game hidden">
+<h2>🃏 BLACKJACK</h2>
+<p class="info">Chegue o mais perto de 21 sem ultrapassar!</p>
+<input class="bet" id="bjBet" type="number" value="100" min="1">
+<div class="info">SUAS CARTAS</div>
+<div class="cards" id="playerCards">🂠</div>
+<div id="playerScore">Pontos: 0</div>
+<div class="info">CARTAS DO DEALER</div>
+<div class="cards" id="dealerCards">🂠</div>
+<div id="dealerScore">Pontos: ?</div>
+<button class="action" id="startBJ" onclick="startBJ()">COMEÇAR PARTIDA</button>
+<button class="action hidden" id="hitBJ" onclick="hitBJ()">PEDIR CARTA</button>
+<button class="action hidden" id="standBJ" onclick="standBJ()">PARAR</button>
+<p class="info" id="bjMessage">Boa sorte!</p>
+</section>
+
+</main>
+
+<footer>
+ROYAL GOLD CASINO © 2026<br>
+Somente demonstração • Moedas sem valor real.<br>
+Sem depósitos ou saques.
+</footer>
+
+<script>
+let balance=10000;
+const $=id=>document.getElementById(id);
+
+function update(){
+$('balance').textContent=balance.toLocaleString('pt-BR');
+}
+function getBet(id){
+let n=Number($(id).value);
+if(!Number.isInteger(n)||n<1||n>balance){
+alert('Aposta inválida ou saldo insuficiente!');
+return 0;
+}
+return n;
+}
+function show(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+$(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+
+function spinSlots(){
+let bet=getBet('slotBet');
+if(!bet)return;
+balance-=bet;
+let symbols=['🍒','🍋','🍇','💎','👑','7️⃣'];
+let result=Array.from({length:3},()=>symbols[Math.floor(Math.random()*symbols.length)]);
+let prize=0;
+if(result.every(x=>x===result[0])){
+prize=bet*(result[0]==='👑'?10:5);
+}
+$('slotResult').textContent=result.join(' | ');
+balance+=prize;
+update();
+alert(prize?'Você ganhou '+prize+' moedas! 🎉':'Não foi dessa vez. Tente novamente!');
+}
+
+function spinRoulette(){
+let bet=getBet('rouletteBet');
+if(!bet)return;
+balance-=bet;
+let n=Math.floor(Math.random()*37);
+let color=n===0?'green':([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(n)?'red':'black');
+$('rouletteResult').textContent=(color==='red'?'🔴':color==='black'?'⚫':'🟢')+' '+n;
+let chosen=$('color').value;
+let prize=color===chosen?bet*(color==='green'?14:2):0;
+balance+=prize;
+update();
+alert(prize?'Parabéns! Você ganhou '+prize+' moedas!':'Não acertou a cor. Tente novamente!');
+}
+
+let deck=[],player=[],dealer=[],bjActive=false,bjBet=0;
+function newDeck(){
+let d=[];
+for(let s of ['♠','♥','♦','♣']){
+for(let v of ['A','2','3','4','5','6','7','8','9','10','J','Q','K']){
+d.push({v,s});
+}}
+return d.sort(()=>Math.random()-.5);
+}
+function score(cards){
+let total=0,aces=0;
+cards.forEach(c=>{
+if(c.v==='A'){total+=11;aces++;}
+else total+=['J','Q','K'].includes(c.v)?10:Number(c.v);
+});
+while(total>21&&aces){total-=10;aces--;}
+return total;
+}
+function renderBJ(hideDealer=false){
+$('playerCards').textContent=player.map(c=>c.v+c.s).join('  ');
+$('dealerCards').textContent=hideDealer?dealer[0].v+dealer[0].s+'  🂠':dealer.map(c=>c.v+c.s).join('  ');
+$('playerScore').textContent='Pontos: '+score(player);
+$('dealerScore').textContent='Pontos: '+(hideDealer?'?':score(dealer));
+}
+function startBJ(){
+if(bjActive)return;
+bjBet=getBet('bjBet');
+if(!bjBet)return;
+balance-=bjBet;
+deck=newDeck();
+player=[deck.pop(),deck.pop()];
+dealer=[deck.pop(),deck.pop()];
+bjActive=true;
+$('startBJ').classList.add('hidden');
+$('hitBJ').classList.remove('hidden');
+$('standBJ').classList.remove('hidden');
+$('bjMessage').textContent='Sua vez!';
+renderBJ(true);
+if(score(player)===21)standBJ();
+update();
+}
+function hitBJ(){
+if(!bjActive)return;
+player.push(deck.pop());
+renderBJ(true);
+if(score(player)>21)finishBJ('Você passou de 21. Perdeu a aposta.');
+}
+function standBJ(){
+if(!bjActive)return;
+while(score(dealer)<17)dealer.push(deck.pop());
+renderBJ(false);
+let p=score(player),d=score(dealer);
+if(d>21||p>d)finishBJ('Você ganhou! +'+(bjBet*2)+' moedas.',bjBet*2);
+else if(p===d)finishBJ('Empate! Sua aposta foi devolvida.',bjBet);
+else finishBJ('O dealer ganhou. Tente novamente.');
+}
+function finishBJ(message,prize=0){
+bjActive=false;
+balance+=prize;
+update();
+renderBJ(false);
+$('bjMessage').textContent=message;
+$('hitBJ').classList.add('hidden');
+$('standBJ').classList.add('hidden');
+$('startBJ').classList.remove('hidden');
+}
+update();
+</script>
+</body>
+</html>
+
+
+
